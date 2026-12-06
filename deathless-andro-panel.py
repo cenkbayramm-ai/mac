@@ -62,25 +62,37 @@ def main():
         except: return None
 
     h1 = get_src(START)
-    if not h1: return
+    if not h1: 
+        print("Ana sayfa alinamadi, islem iptal.")
+        return
 
     s = BeautifulSoup(h1, 'html.parser')
     lnk = s.find('link', rel='amphtml')
-    if not lnk: return
+    if not lnk: 
+        print("AMP linki bulunamadi.")
+        return
     amp = lnk.get('href')
 
     h2 = get_src(amp)
-    if not h2: return
+    if not h2: 
+        print("AMP sayfasi alinamadi.")
+        return
 
     m = re.search(r'\[src\]="appState\.currentIframe".*?src="(https?://[^"]+)"', h2, re.DOTALL)
-    if not m: return
+    if not m: 
+        print("Iframe bulunamadi.")
+        return
     ifr = m.group(1)
 
     h3 = get_src(ifr, ref=amp)
-    if not h3: return
+    if not h3: 
+        print("Iframe icerigi alinamadi.")
+        return
 
     bm = re.search(r'baseUrls\s*=\s*\[(.*?)\]', h3, re.DOTALL)
-    if not bm: return
+    if not bm: 
+        print("Sunucu listesi (baseUrls) bulunamadi.")
+        return
 
     cl = bm.group(1).replace('"', '').replace("'", "").replace("\n", "").replace("\r", "")
     srvs = [x.strip() for x in cl.split(',') if x.strip().startswith("http")]
@@ -102,10 +114,12 @@ def main():
                 active_servers.append(sv) # Çalışanı listeye ekle
         except: pass
 
-    if active_servers:
-        with open(FILE_NAME, "w", encoding="utf-8") as f:
-            f.write("#EXTM3U\n")
-            
+    # --- GÜNCELLENEN KISIM BURADA ---
+    # Dosyayı her durumda oluştur (sunucu bulunamasa bile boş bir m3u dosyası olsun)
+    with open(FILE_NAME, "w", encoding="utf-8") as f:
+        f.write("#EXTM3U\n")
+        
+        if active_servers:
             # Bulunan her sunucu için listeyi döngüye sok
             for srv in active_servers:
                 for cid, cname in channels:
@@ -115,7 +129,8 @@ def main():
                     line = f'#EXTINF:-1 tvg-id="sport.tr" tvg-name="{cname}" tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel",{cname}\n{furl}\n'
                     f.write(line)
                     
-        print(f"{FILE_NAME} Saved ({len(active_servers)} servers found).")
+    print(f"{FILE_NAME} Saved ({len(active_servers)} servers found).")
+    # --------------------------------
 
 if __name__ == "__main__":
     main()
