@@ -54,6 +54,8 @@ def main():
         ("androstreamliveexn8", 'TR:Exxen 8 HD'),
     ]
 
+    active_servers = []
+
     def get_src(u, ref=None):
         try:
             if ref: headers['Referer'] = ref
@@ -61,76 +63,54 @@ def main():
             return r.text if r.status_code == 200 else None
         except: return None
 
-    h1 = get_src(START)
-    if not h1: 
-        print("Ana sayfa alinamadi, islem iptal.")
-        return
+    # Hata olsa bile kodun çökmemesini sağlayan blok
+    try:
+        h1 = get_src(START)
+        if h1:
+            s = BeautifulSoup(h1, 'html.parser')
+            lnk = s.find('link', rel='amphtml')
+            if lnk:
+                amp = lnk.get('href')
+                h2 = get_src(amp)
+                if h2:
+                    m = re.search(r'\[src\]="appState\.currentIframe".*?src="(https?://[^"]+)"', h2, re.DOTALL)
+                    if m:
+                        ifr = m.group(1)
+                        h3 = get_src(ifr, ref=amp)
+                        if h3:
+                            bm = re.search(r'baseUrls\s*=\s*\[(.*?)\]', h3, re.DOTALL)
+                            if bm:
+                                cl = bm.group(1).replace('"', '').replace("'", "").replace("\n", "").replace("\r", "")
+                                srvs = [x.strip() for x in cl.split(',') if x.strip().startswith("http")]
+                                srvs = list(set(srvs))
+                                
+                                tid = "androstreamlivebs1" 
+                                for sv in srvs:
+                                    sv = sv.rstrip('/')
+                                    turl = f"{sv}/{tid}.m3u8" if "checklist" in sv else f"{sv}/checklist/{tid}.m3u8"
+                                    turl = turl.replace("checklist//", "checklist/")
+                                    
+                                    try:
+                                        headers['Referer'] = ifr
+                                        tr = requests.get(PROXY + turl, headers=headers, verify=False, timeout=5)
+                                        if tr.status_code == 200:
+                                            active_servers.append(sv)
+                                    except: pass
+    except Exception as e:
+        print(f"Tarama sirasinda hata olustu: {e}")
 
-    s = BeautifulSoup(h1, 'html.parser')
-    lnk = s.find('link', rel='amphtml')
-    if not lnk: 
-        print("AMP linki bulunamadi.")
-        return
-    amp = lnk.get('href')
-
-    h2 = get_src(amp)
-    if not h2: 
-        print("AMP sayfasi alinamadi.")
-        return
-
-    m = re.search(r'\[src\]="appState\.currentIframe".*?src="(https?://[^"]+)"', h2, re.DOTALL)
-    if not m: 
-        print("Iframe bulunamadi.")
-        return
-    ifr = m.group(1)
-
-    h3 = get_src(ifr, ref=amp)
-    if not h3: 
-        print("Iframe icerigi alinamadi.")
-        return
-
-    bm = re.search(r'baseUrls\s*=\s*\[(.*?)\]', h3, re.DOTALL)
-    if not bm: 
-        print("Sunucu listesi (baseUrls) bulunamadi.")
-        return
-
-    cl = bm.group(1).replace('"', '').replace("'", "").replace("\n", "").replace("\r", "")
-    srvs = [x.strip() for x in cl.split(',') if x.strip().startswith("http")]
-    srvs = list(set(srvs)) # Benzersiz yap
-
-    active_servers = []
-    tid = "androstreamlivebs1" 
-
-    # Tüm sunucuları test et
-    for sv in srvs:
-        sv = sv.rstrip('/')
-        turl = f"{sv}/{tid}.m3u8" if "checklist" in sv else f"{sv}/checklist/{tid}.m3u8"
-        turl = turl.replace("checklist//", "checklist/")
-        
-        try:
-            headers['Referer'] = ifr
-            tr = requests.get(PROXY + turl, headers=headers, verify=False, timeout=5)
-            if tr.status_code == 200:
-                active_servers.append(sv) # Çalışanı listeye ekle
-        except: pass
-
-    # --- GÜNCELLENEN KISIM BURADA ---
-    # Dosyayı her durumda oluştur (sunucu bulunamasa bile boş bir m3u dosyası olsun)
+    # HER DURUMDA DOSYAYI OLUŞTUR
     with open(FILE_NAME, "w", encoding="utf-8") as f:
         f.write("#EXTM3U\n")
-        
         if active_servers:
-            # Bulunan her sunucu için listeyi döngüye sok
             for srv in active_servers:
                 for cid, cname in channels:
                     furl = f"{srv}/{cid}.m3u8" if "checklist" in srv else f"{srv}/checklist/{cid}.m3u8"
                     furl = furl.replace("checklist//", "checklist/")
-                    
                     line = f'#EXTINF:-1 tvg-id="sport.tr" tvg-name="{cname}" tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel",{cname}\n{furl}\n'
                     f.write(line)
                     
     print(f"{FILE_NAME} Saved ({len(active_servers)} servers found).")
-    # --------------------------------
 
 if __name__ == "__main__":
     main()
