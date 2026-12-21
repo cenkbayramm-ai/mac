@@ -1,0 +1,32 @@
+{
+  "andro": {
+    "source_urls": [
+      "https://taraftarium-24.com/",
+      "https://patronmutlusonistiyor.com/",
+      "https://patronmutlusonistiyor2.com/"
+    ],
+    "referer": "https://taraftarium-24.com/",
+    "host_regex": "https?://andro\\.[a-zA-Z0-9-]+\\.click",
+    "fallback_hosts": [
+      "https://andro.lordy253.click",
+      "https://andro.lordy299.click"
+    ],
+    "output_file": "andro-panel.m3u"
+  },
+  "direct_m3u8_channels": [
+    {
+      "name": "Ornek Kanal 1",
+      "url": "https://ornekdomain.com/stream/main.m3u8",
+      "referer": "https://patronmutlusonistiyor2.com/",
+      "group": "Ozel-Panel"
+    }
+  ],
+  "scan_sites": [
+    {
+      "site_url": "https://patronmutlusonistiyor2.com/",
+      "referer": "https://patronmutlusonistiyor2.com/",
+      "group": "Patron2-Panel",
+      "output_file": "patron2-panel.m3u"
+    }
+  ]
+}
