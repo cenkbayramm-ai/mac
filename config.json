@@ -4,7 +4,8 @@
       "https://taraftarium-24.com/",
       "https://taraftarium24pro72.live/",
       "https://patronmutlusonistiyor.com/",
-      "https://patronmutlusonistiyor2.com/"
+      "https://patronmutlusonistiyor2.com/",
+      "https://mahsunsports66.xyz/"
     ],
     "referer": "https://taraftarium-24.com/",
     "host_regex": "https?://andro\\.[a-zA-Z0-9-]+\\.click",
@@ -12,7 +13,10 @@
       "https://andro.lordy253.click",
       "https://andro.lordy299.click"
     ],
-    "scan_range": [200, 360],
+    "scan_range": [
+      200,
+      360
+    ],
     "output_file": "andro-panel.m3u"
   },
   "direct_m3u8_channels": [
@@ -36,6 +40,12 @@
       "referer": "https://patronmutlusonistiyor2.com/",
       "group": "Patron2-Panel",
       "output_file": "patron2-panel.m3u"
+    },
+    {
+      "site_url": "https://mahsunsports66.xyz/",
+      "referer": "https://mahsunsports66.xyz/",
+      "group": "Mahsunsports66-Panel",
+      "output_file": "mahsunsports66-panel.m3u"
     }
   ],
   "jsistem": {
@@ -44,13 +54,34 @@
     "referer": "https://taraftarium24pro72.live/",
     "output_file": "jsistem-panel.m3u",
     "channels": [
-      ["beinsports1", "BeIN Sports 1"],
-      ["beinsportmax1", "BeIN Sports Max 1"],
-      ["ssport2hd", "S Sport 2 HD"],
-      ["ssport1", "S Sport 1"],
-      ["tivibuspor1", "Tivibu Spor 1"],
-      ["tabii", "Tabii HD"],
-      ["exxen", "Exxen HD"]
+      [
+        "beinsports1",
+        "BeIN Sports 1"
+      ],
+      [
+        "beinsportmax1",
+        "BeIN Sports Max 1"
+      ],
+      [
+        "ssport2hd",
+        "S Sport 2 HD"
+      ],
+      [
+        "ssport1",
+        "S Sport 1"
+      ],
+      [
+        "tivibuspor1",
+        "Tivibu Spor 1"
+      ],
+      [
+        "tabii",
+        "Tabii HD"
+      ],
+      [
+        "exxen",
+        "Exxen HD"
+      ]
     ]
   }
 }
