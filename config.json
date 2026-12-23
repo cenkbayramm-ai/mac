@@ -5,7 +5,8 @@
       "https://taraftarium24pro72.live/",
       "https://patronmutlusonistiyor.com/",
       "https://patronmutlusonistiyor2.com/",
-      "https://mahsunsports66.xyz/"
+      "https://mahsunsports66.xyz/",
+      "t24durdencdn16.xyz"
     ],
     "referer": "https://taraftarium-24.com/",
     "host_regex": "https?://andro\\.[a-zA-Z0-9-]+\\.click",
@@ -46,6 +47,12 @@
       "referer": "https://mahsunsports66.xyz/",
       "group": "Mahsunsports66-Panel",
       "output_file": "mahsunsports66-panel.m3u"
+    },
+    {
+      "site_url": "t24durdencdn16.xyz",
+      "referer": "t24durdencdn16.xyz",
+      "group": "T24Durdencdn16-Panel",
+      "output_file": "t24durdencdn16-panel.m3u"
     }
   ],
   "jsistem": {
