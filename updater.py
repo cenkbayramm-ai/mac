@@ -14,6 +14,8 @@ HEADERS_BASE = {
                   "Chrome/120.0.0.0 Safari/537.36"
 }
 
+LOGO = "https://i.hizliresim.com/8xzjgqv.jpg"
+
 ANDRO_CHANNELS = [
     ("androstreamlivebiraz1", "BeIN Sports 1"),
     ("androstreamlivebs1", "BeIN Sports 1 (Yedek)"),
@@ -52,13 +54,13 @@ ANDRO_CHANNELS = [
     ("androstreamliveexn6", "Exxen 6"),
     ("androstreamliveexn7", "Exxen 7"),
     ("androstreamliveexn8", "Exxen 8"),
+    ("mahsuntok", "Mahsun Ozel"),
 ]
 
 OLD_BACKUPS = {"mac.m3u", "deathless-selcuk.m3u", "DeaTHLesS-andro-panel.m3u"}
 
 
 def normalize_url(u):
-    """Basinda http/https yoksa https:// ekler."""
     if not u or not isinstance(u, str):
         return ""
     u = u.strip()
@@ -79,7 +81,7 @@ def write_m3u(filename, group, items, referer):
     with open(filename, "w", encoding="utf-8") as f:
         f.write("#EXTM3U\n")
         for name, url in items:
-            f.write(f'#EXTINF:-1 group-title="{group}", {name}\n')
+            f.write(f'#EXTINF:-1 tvg-logo="{LOGO}" group-title="{group}", {name}\n')
             if referer:
                 f.write(f"#EXTVLCOPT:http-referrer={referer}\n")
             f.write(f"#EXTVLCOPT:http-user-agent={HEADERS_BASE['User-Agent']}\n")
@@ -92,13 +94,18 @@ def host_calisiyor(host, referer):
     headers = dict(HEADERS_BASE)
     if referer:
         headers["Referer"] = referer
-    try:
-        r = requests.get(f"{host}/checklist/batutest.m3u8",
-                         headers=headers, verify=False, timeout=5)
-        if r.status_code == 200 and "#EXTM3U" in r.text and "tiktokcdn" not in r.text:
-            return True
-    except Exception:
-        pass
+    test_urls = [
+        f"{host}/checklist/batutest.m3u8",
+        f"{host}/checklist/mahsuntok.m3u8",
+        f"{host}/checklist/androstreamlivebs1.m3u8",
+    ]
+    for u in test_urls:
+        try:
+            r = requests.get(u, headers=headers, verify=False, timeout=4)
+            if r.status_code == 200 and "#EXTM3U" in r.text and "tiktokcdn" not in r.text:
+                return True
+        except Exception:
+            pass
     return False
 
 
@@ -107,13 +114,14 @@ def find_andro_host(cfg):
     referer = normalize_url(andro.get("referer", ""))
     pattern = re.compile(andro.get("host_regex", r"https?://andro\.[a-zA-Z0-9-]+\.click"))
 
+    # 1) Kaynak sitelerden host bul
     for url in andro.get("source_urls", []):
         url = normalize_url(url)
         try:
             headers = dict(HEADERS_BASE)
             if referer:
                 headers["Referer"] = referer
-            r = requests.get(url, headers=headers, verify=False, timeout=10)
+            r = requests.get(url, headers=headers, verify=False, timeout=8)
             if r.status_code == 200:
                 m = pattern.search(r.text)
                 if m:
@@ -124,11 +132,28 @@ def find_andro_host(cfg):
         except Exception as e:
             print(f"[ANDRO KAYNAK HATA] {url}: {e}")
 
+    # 2) Statik fallback hostlar
     for host in andro.get("fallback_hosts", []):
         host = normalize_url(host).rstrip("/")
         if host_calisiyor(host, referer):
             print(f"[ANDRO HOST] fallback: {host}")
             return host
+
+    # 3) Otomatik lordy sayı taraması (250-350)
+    print("[ANDRO] Kaynaklar basarisiz, lordy sayilari taranıyor (250-350)...")
+    hosts = [f"https://andro.lordy{i}.click" for i in range(250, 351)]
+
+    def check(h):
+        return h if host_calisiyor(h, referer) else None
+
+    with ThreadPoolExecutor(max_workers=15) as ex:
+        futs = [ex.submit(check, h) for h in hosts]
+        for f in as_completed(futs):
+            res = f.result()
+            if res:
+                print(f"[ANDRO HOST] Otomatik bulundu: {res}")
+                return res
+
     return None
 
 
@@ -272,14 +297,14 @@ def build_scan_sites(cfg):
             write_m3u(out, group, items, referer)
 
 
-# ---------- MERGE ALL (TEK M3U, BOLUMLU) ----------
+# ---------- MERGE ALL ----------
 def parse_m3u_blocks(path):
     blocks = []
     current = []
     with open(path, "r", encoding="utf-8", errors="ignore") as f:
         for line in f:
             s = line.rstrip("\n")
-            if s.strip() == "#EXTM3U" or s.strip() == "":
+            if not s.strip() or s.strip() == "#EXTM3U":
                 continue
             current.append(s)
             if s.startswith("http"):
