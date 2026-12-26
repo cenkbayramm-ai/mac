@@ -1,23 +1,8 @@
 #EXTM3U
-#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", BeIN Sports 5
-#EXTVLCOPT:http-referrer=https://taraftarium-24.com/
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
-https://andro.lordy299.click/checklist/androstreamlivebs5.m3u8
-
 #EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", BeIN Sports 1 (Yedek)
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 https://andro.lordy299.click/checklist/androstreamlivebs1.m3u8
-
-#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", BeIN Sports 1
-#EXTVLCOPT:http-referrer=https://taraftarium-24.com/
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
-https://andro.lordy299.click/checklist/androstreamlivebiraz1.m3u8
-
-#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", BeIN Sports 2
-#EXTVLCOPT:http-referrer=https://taraftarium-24.com/
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
-https://andro.lordy299.click/checklist/androstreamlivebs2.m3u8
 
 #EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", BeIN Sports 4
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
@@ -29,55 +14,70 @@ https://andro.lordy299.click/checklist/androstreamlivebs4.m3u8
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 https://andro.lordy299.click/checklist/androstreamlivebs3.m3u8
 
+#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", BeIN Sports Max 1
+#EXTVLCOPT:http-referrer=https://taraftarium-24.com/
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+https://andro.lordy299.click/checklist/androstreamlivebsm1.m3u8
+
+#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", BeIN Sports 1
+#EXTVLCOPT:http-referrer=https://taraftarium-24.com/
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+https://andro.lordy299.click/checklist/androstreamlivebiraz1.m3u8
+
 #EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", BeIN Sports Max 2
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 https://andro.lordy299.click/checklist/androstreamlivebsm2.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", BeIN Sports Max 1
+#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", BeIN Sports 2
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
-https://andro.lordy299.click/checklist/androstreamlivebsm1.m3u8
+https://andro.lordy299.click/checklist/androstreamlivebs2.m3u8
+
+#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", BeIN Sports 5
+#EXTVLCOPT:http-referrer=https://taraftarium-24.com/
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+https://andro.lordy299.click/checklist/androstreamlivebs5.m3u8
 
 #EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", S Sport 2
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 https://andro.lordy299.click/checklist/androstreamlivess2.m3u8
 
+#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tivibu Sport HD
+#EXTVLCOPT:http-referrer=https://taraftarium-24.com/
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+https://andro.lordy299.click/checklist/androstreamlivets.m3u8
+
 #EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", S Sport 1
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 https://andro.lordy299.click/checklist/androstreamlivess1.m3u8
-
-#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tivibu Spor 2
-#EXTVLCOPT:http-referrer=https://taraftarium-24.com/
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
-https://andro.lordy299.click/checklist/androstreamlivets2.m3u8
 
 #EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tivibu Spor 1
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 https://andro.lordy299.click/checklist/androstreamlivets1.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tivibu Sport HD
-#EXTVLCOPT:http-referrer=https://taraftarium-24.com/
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
-https://andro.lordy299.click/checklist/androstreamlivets.m3u8
-
 #EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tivibu Spor 3
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 https://andro.lordy299.click/checklist/androstreamlivets3.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tivibu Spor 4
+#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tivibu Spor 2
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
-https://andro.lordy299.click/checklist/androstreamlivets4.m3u8
+https://andro.lordy299.click/checklist/androstreamlivets2.m3u8
 
 #EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Smart Spor 1
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 https://andro.lordy299.click/checklist/androstreamlivesm1.m3u8
+
+#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tivibu Spor 4
+#EXTVLCOPT:http-referrer=https://taraftarium-24.com/
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+https://andro.lordy299.click/checklist/androstreamlivets4.m3u8
 
 #EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Smart Spor 2
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
@@ -94,15 +94,20 @@ https://andro.lordy299.click/checklist/androstreamlivees2.m3u8
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 https://andro.lordy299.click/checklist/androstreamlivees1.m3u8
 
+#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tabii HD
+#EXTVLCOPT:http-referrer=https://taraftarium-24.com/
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+https://andro.lordy299.click/checklist/androstreamlivetb.m3u8
+
 #EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tabii 1
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 https://andro.lordy299.click/checklist/androstreamlivetb1.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tabii HD
+#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tabii 2
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
-https://andro.lordy299.click/checklist/androstreamlivetb.m3u8
+https://andro.lordy299.click/checklist/androstreamlivetb2.m3u8
 
 #EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tabii 3
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
@@ -113,11 +118,6 @@ https://andro.lordy299.click/checklist/androstreamlivetb3.m3u8
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 https://andro.lordy299.click/checklist/androstreamlivetb4.m3u8
-
-#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tabii 2
-#EXTVLCOPT:http-referrer=https://taraftarium-24.com/
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
-https://andro.lordy299.click/checklist/androstreamlivetb2.m3u8
 
 #EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="Andro-Panel", Tabii 5
 #EXTVLCOPT:http-referrer=https://taraftarium-24.com/
