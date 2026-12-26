@@ -30,10 +30,21 @@ def log(msg):
         pass
 
 
+def normalize_url(u):
+    if not u or not isinstance(u, str):
+        return ""
+    u = u.strip()
+    if not u.startswith("http://") and not u.startswith("https://"):
+        u = "https://" + u
+    if not u.endswith("/"):
+        u = u + "/"
+    return u
+
+
 def load_token():
     global TOKEN, CHAT_ID
     if not os.path.exists(TOKEN_FILE):
-        log("HATA: .bot_token dosyasi yok")
+        log("HATA: .bot_token yok")
         return False
     with open(TOKEN_FILE, "r", encoding="utf-8") as f:
         for line in f:
@@ -52,7 +63,7 @@ def send_message(text):
         requests.post(
             f"https://api.telegram.org/bot{TOKEN}/sendMessage",
             data={"chat_id": CHAT_ID, "text": text},
-            timeout=10
+            timeout=10,
         )
     except Exception as e:
         log(f"send_message hata: {e}")
@@ -68,15 +79,14 @@ def load_config():
     return {
         "andro": {
             "source_urls": [],
-            "referer": "",
-            "host_regex": "https?://andro\\.[a-zA-Z0-9-]+\\.click",
+            "referer": "https://taraftarium-24.com/",
+            "host_regex": r"https?://andro\.[a-zA-Z0-9-]+\.click",
             "fallback_hosts": [],
-            "scan_range": [200, 360],
-            "output_file": "andro-panel.m3u"
+            "output_file": "andro-panel.m3u",
         },
         "direct_m3u8_channels": [],
         "scan_sites": [],
-        "jsistem": {"enabled": False, "channels": []}
+        "jsistem": {"enabled": False},
     }
 
 
@@ -88,31 +98,40 @@ def save_config(cfg):
 
 def git_config_push():
     try:
-        subprocess.run(["git", "-C", MAC_DIR, "pull", "--rebase", "origin", "main"],
-                       timeout=60, capture_output=True)
         subprocess.run(["git", "-C", MAC_DIR, "add", "config.json"], timeout=30)
-        r = subprocess.run(["git", "-C", MAC_DIR, "commit", "-m", "config.json bot tarafindan guncellendi"],
-                           timeout=30, capture_output=True, text=True)
-        subprocess.run(["git", "-C", MAC_DIR, "push", "origin", "HEAD:main"],
-                       timeout=60, capture_output=True)
-        return True
+        subprocess.run(
+            ["git", "-C", MAC_DIR, "commit", "-m", "config.json guncellendi"],
+            timeout=30, capture_output=True,
+        )
+        subprocess.run(
+            ["git", "-C", MAC_DIR, "push", "origin", "HEAD:main"],
+            timeout=60, capture_output=True,
+        )
     except Exception as e:
         log(f"git config push hata: {e}")
-        return False
 
 
-def kanal_sayisi():
-    toplam = 0
+def durum():
+    lines = []
+    unique = set()
     if os.path.isdir(MAC_DIR):
-        for fn in os.listdir(MAC_DIR):
-            if fn.endswith(".m3u"):
-                p = os.path.join(MAC_DIR, fn)
-                try:
-                    with open(p, "r", encoding="utf-8", errors="ignore") as f:
-                        toplam += sum(1 for line in f if line.startswith("#EXTINF"))
-                except Exception:
-                    pass
-    return toplam
+        for fn in sorted(os.listdir(MAC_DIR)):
+            if not fn.endswith(".m3u") or fn == "tum-kanallar.m3u":
+                continue
+            p = os.path.join(MAC_DIR, fn)
+            cnt = 0
+            try:
+                with open(p, "r", encoding="utf-8", errors="ignore") as f:
+                    for line in f:
+                        s = line.strip()
+                        if s.startswith("http") and ".m3u8" in s:
+                            unique.add(s)
+                            cnt += 1
+            except Exception:
+                pass
+            lines.append(f"{fn}: {cnt}")
+    lines.append(f"\nToplam benzersiz kanal: {len(unique)}")
+    send_message("\n".join(lines) if lines else "Liste bos.")
 
 
 def guncelle_calistir():
@@ -129,28 +148,21 @@ def guncelle_calistir():
 
 
 def ekle_site(url):
+    url = normalize_url(url)
+    if not url:
+        send_message("Kullanim: /ekle_site https://site.com")
+        return
     cfg = load_config()
     andro = cfg.setdefault("andro", {})
     urls = andro.setdefault("source_urls", [])
-    if url not in urls:
-        urls.append(url)
-        if not andro.get("referer"):
-            andro["referer"] = url
-        # scan_sites'a da ekle
-        sites = cfg.setdefault("scan_sites", [])
-        if not any(s.get("site_url") == url for s in sites):
-            slug = url.replace("https://", "").replace("http://", "").split("/")[0].split(".")[0]
-            sites.append({
-                "site_url": url,
-                "referer": url,
-                "group": f"{slug.title()}-Panel",
-                "output_file": f"{slug}-panel.m3u"
-            })
-        save_config(cfg)
-        git_config_push()
-        send_message(f"Site eklendi: {url}\nGuncellemek icin /guncelle yaz.")
-    else:
+    if url in urls:
         send_message("Bu site zaten listede var.")
+        return
+    urls.append(url)
+    andro["referer"] = url
+    save_config(cfg)
+    git_config_push()
+    send_message(f"Site eklendi: {url}\nGuncellemek icin /guncelle yaz.")
 
 
 def ekle_m3u8(args):
@@ -159,20 +171,15 @@ def ekle_m3u8(args):
         send_message("Kullanim: /ekle_m3u8 KanalAdi https://.../main.m3u8 [referer]")
         return
     name = parts[0]
-    url = parts[1]
-    referer = parts[2] if len(parts) >= 3 else ""
+    url = normalize_url(parts[1])
+    referer = normalize_url(parts[2]) if len(parts) >= 3 else ""
+
     cfg = load_config()
     chans = cfg.setdefault("direct_m3u8_channels", [])
     if any(c.get("url") == url for c in chans):
         send_message("Bu m3u8 zaten listede var.")
         return
-    chans.append({
-        "name": name,
-        "url": url,
-        "referer": referer,
-        "group": "Ozel-Panel",
-        "enabled": True
-    })
+    chans.append({"name": name, "url": url, "referer": referer, "group": "Ozel-Panel"})
     save_config(cfg)
     git_config_push()
     send_message(f"Kanal eklendi: {name}\nGuncellemek icin /guncelle yaz.")
@@ -188,19 +195,16 @@ def listele():
     lines.extend(andro_sites[:10])
     if len(andro_sites) > 10:
         lines.append("...")
-
     lines.append(f"\nDogrudan m3u8 ({len(directs)}):")
     for d in directs[:10]:
         lines.append(f"- {d.get('name')} -> {d.get('url')}")
     if len(directs) > 10:
         lines.append("...")
-
     lines.append(f"\nTarama siteleri ({len(scans)}):")
     for s in scans[:10]:
         lines.append(f"- {s.get('site_url')}")
     if len(scans) > 10:
         lines.append("...")
-
     send_message("\n".join(lines))
 
 
@@ -229,7 +233,9 @@ def main():
     last_id = load_last_id()
     if last_id == 0:
         try:
-            r = requests.get(f"https://api.telegram.org/bot{TOKEN}/getUpdates", timeout=10).json()
+            r = requests.get(
+                f"https://api.telegram.org/bot{TOKEN}/getUpdates", timeout=10
+            ).json()
             if r.get("ok") and r.get("result"):
                 last_id = r["result"][-1]["update_id"]
             save_last_id(last_id)
@@ -239,9 +245,11 @@ def main():
 
     while True:
         try:
-            url = f"https://api.telegram.org/bot{TOKEN}/getUpdates"
-            params = {"offset": last_id + 1, "timeout": 30}
-            r = requests.get(url, params=params, timeout=40).json()
+            r = requests.get(
+                f"https://api.telegram.org/bot{TOKEN}/getUpdates",
+                params={"offset": last_id + 1, "timeout": 30},
+                timeout=40,
+            ).json()
 
             if r.get("ok"):
                 for upd in r.get("result", []):
@@ -255,23 +263,20 @@ def main():
                     if CHAT_ID and chat_id != CHAT_ID:
                         continue
 
-                    if text.startswith("/guncelle"):
+                    cmd = text.split()[0].split("@")[0].lower() if text else ""
+
+                    if cmd == "/guncelle":
                         send_message("Guncelleme baslatildi...")
                         guncelle_calistir()
-                    elif text.startswith("/durum"):
-                        send_message(f"Listede {kanal_sayisi()} kanal var.")
-                    elif text.startswith("/listele"):
+                    elif cmd == "/durum":
+                        durum()
+                    elif cmd == "/listele":
                         listele()
-                    elif text.startswith("/ekle_site"):
-                        url_part = text.replace("/ekle_site", "", 1).strip()
-                        if url_part:
-                            ekle_site(url_part)
-                        else:
-                            send_message("Kullanim: /ekle_site https://site.com")
-                    elif text.startswith("/ekle_m3u8"):
-                        args = text.replace("/ekle_m3u8", "", 1).strip()
-                        ekle_m3u8(args)
-                    elif text.startswith("/yardim") or text.startswith("/start"):
+                    elif cmd == "/ekle_site":
+                        ekle_site(text.replace("/ekle_site", "", 1).strip())
+                    elif cmd == "/ekle_m3u8":
+                        ekle_m3u8(text.replace("/ekle_m3u8", "", 1).strip())
+                    elif cmd in ("/yardim", "/start"):
                         send_message(
                             "Komutlar:\n"
                             "/ekle_site https://site.com\n"
