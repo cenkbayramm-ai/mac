@@ -8,25 +8,19 @@
     "referer": "https://taraftarium-24.com/",
     "host_regex": "https?://andro\\.[a-zA-Z0-9-]+\\.click",
     "fallback_hosts": [
-      "https://andro.lordy253.click",
-      "https://andro.lordy299.click"
+      "https://andro.lordy299.click",
+      "https://andro.lordy300.click",
+      "https://andro.lordy253.click"
     ],
     "output_file": "andro-panel.m3u"
   },
-  "direct_m3u8_channels": [
-    {
-      "name": "OrnekKanal",
-      "url": "https://ornek.com/main.m3u8",
-      "referer": "https://ornek.com/",
-      "group": "Ozel-Panel"
-    }
-  ],
+  "direct_m3u8_channels": [],
   "scan_sites": [
     {
-      "site_url": "https://mahsunspors66.xyz/",
-      "referer": "https://mahsunspors66.xyz/",
-      "group": "Mahsunspors66-Panel",
-      "output_file": "mahsunspors66-panel.m3u"
+      "site_url": "https://mahsunsports67.xyz/",
+      "referer": "https://mahsunsports67.xyz/",
+      "group": "Mahsunsports67-Panel",
+      "output_file": "mahsunsports67-panel.m3u"
     },
     {
       "site_url": "https://t24durdencdn16.xyz/",
@@ -39,12 +33,6 @@
       "referer": "https://g1b.d72577a9dd0ec74.cfd/",
       "group": "G1B-Panel",
       "output_file": "g1b-panel.m3u"
-    },
-    {
-      "site_url": "https://mahsunsports67.xyz/",
-      "referer": "https://mahsunsports67.xyz/",
-      "group": "Mahsunsports67-Panel",
-      "output_file": "mahsunsports67-panel.m3u"
     }
   ],
   "jsistem": {
