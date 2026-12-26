@@ -2,12 +2,7 @@
   "andro": {
     "source_urls": [
       "https://taraftarium-24.com/",
-      "https://taraftarium24pro72.live/",
-      "https://patronmutlusonistiyor.com/",
-      "https://patronmutlusonistiyor2.com/",
-      "https://mahsunsports66.xyz/",
-      "t24durdencdn16.xyz",
-      "g1b.d72577a9dd0ec74.cfd"
+      "https://patronmutlusonistiyor.com/"
     ],
     "referer": "https://taraftarium-24.com/",
     "host_regex": "https?://andro\\.[a-zA-Z0-9-]+\\.click",
@@ -15,49 +10,32 @@
       "https://andro.lordy253.click",
       "https://andro.lordy299.click"
     ],
-    "scan_range": [
-      200,
-      360
-    ],
     "output_file": "andro-panel.m3u"
   },
   "direct_m3u8_channels": [
     {
-      "name": "Ornek Kanal",
-      "url": "https://ornek.com/live/main.m3u8",
-      "referer": "https://patronmutlusonistiyor2.com/",
-      "group": "Ozel-Panel",
-      "enabled": false
+      "name": "OrnekKanal",
+      "url": "https://ornek.com/main.m3u8",
+      "referer": "https://ornek.com/",
+      "group": "Ozel-Panel"
     }
   ],
   "scan_sites": [
     {
-      "site_url": "https://taraftarium24pro72.live/",
-      "referer": "https://taraftarium24pro72.live/",
-      "group": "TaraftariumPro",
-      "output_file": "taraftarium-pro.m3u"
+      "site_url": "https://mahsunspors66.xyz/",
+      "referer": "https://mahsunspors66.xyz/",
+      "group": "Mahsunspors66-Panel",
+      "output_file": "mahsunspors66-panel.m3u"
     },
     {
-      "site_url": "https://patronmutlusonistiyor2.com/",
-      "referer": "https://patronmutlusonistiyor2.com/",
-      "group": "Patron2-Panel",
-      "output_file": "patron2-panel.m3u"
-    },
-    {
-      "site_url": "https://mahsunsports66.xyz/",
-      "referer": "https://mahsunsports66.xyz/",
-      "group": "Mahsunsports66-Panel",
-      "output_file": "mahsunsports66-panel.m3u"
-    },
-    {
-      "site_url": "t24durdencdn16.xyz",
-      "referer": "t24durdencdn16.xyz",
+      "site_url": "https://t24durdencdn16.xyz/",
+      "referer": "https://t24durdencdn16.xyz/",
       "group": "T24Durdencdn16-Panel",
       "output_file": "t24durdencdn16-panel.m3u"
     },
     {
-      "site_url": "g1b.d72577a9dd0ec74.cfd",
-      "referer": "g1b.d72577a9dd0ec74.cfd",
+      "site_url": "https://g1b.d72577a9dd0ec74.cfd/",
+      "referer": "https://g1b.d72577a9dd0ec74.cfd/",
       "group": "G1B-Panel",
       "output_file": "g1b-panel.m3u"
     }
@@ -67,35 +45,10 @@
     "stream_host": "https://jsistem60r.online",
     "referer": "https://taraftarium24pro72.live/",
     "output_file": "jsistem-panel.m3u",
+    "group": "Jsistem-Panel",
     "channels": [
-      [
-        "beinsports1",
-        "BeIN Sports 1"
-      ],
-      [
-        "beinsportmax1",
-        "BeIN Sports Max 1"
-      ],
-      [
-        "ssport2hd",
-        "S Sport 2 HD"
-      ],
-      [
-        "ssport1",
-        "S Sport 1"
-      ],
-      [
-        "tivibuspor1",
-        "Tivibu Spor 1"
-      ],
-      [
-        "tabii",
-        "Tabii HD"
-      ],
-      [
-        "exxen",
-        "Exxen HD"
-      ]
+      "beinsport1",
+      "ssport2hd"
     ]
   }
 }
