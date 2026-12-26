@@ -14,7 +14,7 @@ HEADERS_BASE = {
                   "Chrome/120.0.0.0 Safari/537.36"
 }
 
-DEFAULT_ANDRO_CHANNELS = [
+ANDRO_CHANNELS = [
     ("androstreamlivebiraz1", "BeIN Sports 1"),
     ("androstreamlivebs1", "BeIN Sports 1 (Yedek)"),
     ("androstreamlivebs2", "BeIN Sports 2"),
@@ -26,12 +26,12 @@ DEFAULT_ANDRO_CHANNELS = [
     ("androstreamlivess1", "S Sport 1"),
     ("androstreamlivess2", "S Sport 2"),
     ("androstreamlivets", "Tivibu Sport HD"),
-    ("androstreamlivets1", "Tivibu Spor 1"),
-    ("androstreamlivets2", "Tivibu Spor 2"),
-    ("androstreamlivets3", "Tivibu Spor 3"),
-    ("androstreamlivets4", "Tivibu Spor 4"),
-    ("androstreamlivesm1", "Smart Spor 1"),
-    ("androstreamlivesm2", "Smart Spor 2"),
+    ("androstreamlivets1", "Tivibu Sport 1"),
+    ("androstreamlivets2", "Tivibu Sport 2"),
+    ("androstreamlivets3", "Tivibu Sport 3"),
+    ("androstreamlivets4", "Tivibu Sport 4"),
+    ("androstreamlivesm1", "Smart Sport 1"),
+    ("androstreamlivesm2", "Smart Sport 2"),
     ("androstreamlivees1", "Eurosport 1"),
     ("androstreamlivees2", "Eurosport 2"),
     ("androstreamlivetb", "Tabii HD"),
@@ -52,96 +52,97 @@ DEFAULT_ANDRO_CHANNELS = [
     ("androstreamliveexn6", "Exxen 6"),
     ("androstreamliveexn7", "Exxen 7"),
     ("androstreamliveexn8", "Exxen 8"),
-    ("batutest", "Test Yayini"),
 ]
+
+OLD_BACKUPS = {"mac.m3u", "deathless-selcuk.m3u", "DeaTHLesS-andro-panel.m3u"}
+
+
+def normalize_url(u):
+    """Basinda http/https yoksa https:// ekler."""
+    if not u or not isinstance(u, str):
+        return ""
+    u = u.strip()
+    if not u.startswith("http://") and not u.startswith("https://"):
+        u = "https://" + u
+    return u
 
 
 def load_config():
-    if not os.path.exists("config.json"):
-        return {}
     with open("config.json", "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-def is_valid_m3u8(url, referer=None):
-    headers = dict(HEADERS_BASE)
-    if referer:
-        headers["Referer"] = referer
-    try:
-        r = requests.get(url, headers=headers, verify=False, timeout=(3, 5), stream=True)
-        if r.status_code != 200:
-            return False
-        chunk = next(r.iter_content(chunk_size=2048), b"").decode("utf-8", errors="ignore")
-        r.close()
-        if "tiktokcdn" in chunk or ".image" in chunk:
-            return False
-        return ("#EXTM3U" in chunk) or ("#EXTINF" in chunk) or (".ts" in chunk)
-    except Exception:
-        return False
+def write_m3u(filename, group, items, referer):
+    if not items:
+        print(f"[YAZILMADI] {filename} (0 kanal)")
+        return
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write("#EXTM3U\n")
+        for name, url in items:
+            f.write(f'#EXTINF:-1 group-title="{group}", {name}\n')
+            if referer:
+                f.write(f"#EXTVLCOPT:http-referrer={referer}\n")
+            f.write(f"#EXTVLCOPT:http-user-agent={HEADERS_BASE['User-Agent']}\n")
+            f.write(f"{url}\n\n")
+    print(f"[YAZILDI] {filename} ({len(items)} kanal)")
 
 
+# ---------- ANDRO ----------
 def host_calisiyor(host, referer):
     headers = dict(HEADERS_BASE)
     if referer:
         headers["Referer"] = referer
-    for path in ("/checklist/androstreamlivebs1.m3u8", "/checklist/batutest.m3u8"):
-        try:
-            r = requests.get(host.rstrip("/") + path, headers=headers, verify=False, timeout=4)
-            if r.status_code == 200 and "#EXTM3U" in r.text and "tiktokcdn" not in r.text:
-                return True
-        except Exception:
-            pass
+    try:
+        r = requests.get(f"{host}/checklist/batutest.m3u8",
+                         headers=headers, verify=False, timeout=5)
+        if r.status_code == 200 and "#EXTM3U" in r.text and "tiktokcdn" not in r.text:
+            return True
+    except Exception:
+        pass
     return False
 
 
 def find_andro_host(cfg):
     andro = cfg.get("andro", {})
-    referer = andro.get("referer", "")
+    referer = normalize_url(andro.get("referer", ""))
     pattern = re.compile(andro.get("host_regex", r"https?://andro\.[a-zA-Z0-9-]+\.click"))
 
-    # 1) Kaynak sitelerden ara
     for url in andro.get("source_urls", []):
+        url = normalize_url(url)
         try:
             headers = dict(HEADERS_BASE)
             if referer:
                 headers["Referer"] = referer
-            r = requests.get(url, headers=headers, verify=False, timeout=8)
+            r = requests.get(url, headers=headers, verify=False, timeout=10)
             if r.status_code == 200:
                 m = pattern.search(r.text)
                 if m:
                     host = m.group(0).rstrip("/")
                     if host_calisiyor(host, referer):
-                        print(f"[ANDRO] Kaynaktan bulundu: {host}")
+                        print(f"[ANDRO HOST] {host}")
                         return host
         except Exception as e:
             print(f"[ANDRO KAYNAK HATA] {url}: {e}")
 
-    # 2) Fallback hostları dene
     for host in andro.get("fallback_hosts", []):
+        host = normalize_url(host).rstrip("/")
         if host_calisiyor(host, referer):
-            print(f"[ANDRO] Fallback çalışıyor: {host}")
+            print(f"[ANDRO HOST] fallback: {host}")
             return host
-
-    # 3) İsteğe bağlı sayı aralığı tara (paralel)
-    rng = andro.get("scan_range")
-    if rng and len(rng) == 2:
-        print(f"[ANDRO] Sayı aralığı taranıyor: {rng[0]}..{rng[1]}")
-        adaylar = [f"https://andro.lordy{i}.click" for i in range(rng[0], rng[1] + 1)]
-        with ThreadPoolExecutor(max_workers=12) as ex:
-            futs = {ex.submit(host_calisiyor, h, referer): h for h in adaylar}
-            for f in as_completed(futs):
-                if f.result():
-                    host = futs[f]
-                    print(f"[ANDRO] Taramada bulundu: {host}")
-                    return host
-
     return None
 
 
 def test_andro_channel(host, cid, name, referer):
-    url = f"{host.rstrip('/')}/checklist/{cid}.m3u8"
-    if is_valid_m3u8(url, referer):
-        return (name, url)
+    url = f"{host}/checklist/{cid}.m3u8"
+    headers = dict(HEADERS_BASE)
+    if referer:
+        headers["Referer"] = referer
+    try:
+        r = requests.get(url, headers=headers, verify=False, timeout=5)
+        if r.status_code == 200 and "#EXTM3U" in r.text and "tiktokcdn" not in r.text:
+            return name, url
+    except Exception:
+        pass
     return None
 
 
@@ -149,118 +150,169 @@ def build_andro(cfg):
     andro = cfg.get("andro", {})
     host = find_andro_host(cfg)
     if not host:
-        print("[ANDRO] Çalışan host bulunamadı.")
+        print("[ANDRO] host bulunamadi")
         return
-
-    referer = andro.get("referer", "")
-    kanallar = DEFAULT_ANDRO_CHANNELS
-    sonuclar = []
-
+    referer = normalize_url(andro.get("referer", ""))
+    items = []
     with ThreadPoolExecutor(max_workers=8) as ex:
-        futs = [ex.submit(test_andro_channel, host, cid, name, referer) for cid, name in kanallar]
+        futs = [ex.submit(test_andro_channel, host, cid, name, referer)
+                for cid, name in ANDRO_CHANNELS]
         for f in as_completed(futs):
             res = f.result()
             if res:
-                print(f"[ANDRO CALISIYOR] {res[0]}")
-                sonuclar.append(res)
+                items.append(res)
+                print(f"[ANDRO] {res[0]}")
+    write_m3u(andro.get("output_file", "andro-panel.m3u"), "Andro-Panel", items, referer)
 
-    write_m3u(andro.get("output_file", "andro-panel.m3u"), "Andro-Panel", sonuclar, referer)
+
+# ---------- JSISTEM ----------
+def test_jsistem_channel(host, slug, name, referer):
+    ts = int(time.time() * 1000)
+    urls = [
+        f"{host}/{slug}/main.m3u8?_t={ts}",
+        f"{host}/{slug}/main.m3u8",
+    ]
+    headers = dict(HEADERS_BASE)
+    if referer:
+        headers["Referer"] = referer
+    for url in urls:
+        try:
+            r = requests.get(url, headers=headers, verify=False, timeout=6)
+            if r.status_code == 200 and "#EXTM3U" in r.text and "tiktokcdn" not in r.text:
+                return name, url
+        except Exception:
+            pass
+    return None
 
 
 def build_jsistem(cfg):
     js = cfg.get("jsistem", {})
-    if not js.get("enabled"):
+    if not js or not js.get("enabled", True):
         return
-    host = js.get("stream_host", "").rstrip("/")
-    referer = js.get("referer", "")
+    host = normalize_url(js.get("stream_host", "")).rstrip("/")
+    referer = normalize_url(js.get("referer", host))
+    out = js.get("output_file", "jsistem-panel.m3u")
     channels = js.get("channels", [])
     if not host or not channels:
+        print("[JSISTEM] host veya channels bos")
         return
 
-    sonuclar = []
-    def test_one(cid, name):
-        for yap in ("/{cid}/main.m3u8", "/{cid}/index.m3u8", "/{cid}/playlist.m3u8"):
-            u = host + yap.format(cid=cid)
-            if is_valid_m3u8(u, referer):
-                return (name, u)
-        return None
-
+    items = []
     with ThreadPoolExecutor(max_workers=8) as ex:
-        futs = [ex.submit(test_one, cid, name) for cid, name in channels]
+        futs = []
+        for ch in channels:
+            if isinstance(ch, dict):
+                slug = ch.get("stream") or ch.get("slug") or ch.get("id")
+                name = ch.get("title") or ch.get("name") or slug
+            else:
+                slug = str(ch).strip()
+                name = slug
+            if slug:
+                futs.append(ex.submit(test_jsistem_channel, host, slug, name, referer))
         for f in as_completed(futs):
             res = f.result()
             if res:
-                print(f"[JSISTEM CALISIYOR] {res[0]}")
-                sonuclar.append(res)
+                items.append(res)
+                print(f"[JSISTEM] {res[0]}")
+    write_m3u(out, js.get("group", "Jsistem-Panel"), items, referer)
 
-    write_m3u(js.get("output_file", "jsistem-panel.m3u"), "TaraftariumPro", sonuclar, referer)
+
+# ---------- DIRECT M3U8 ----------
+def m3u8_gecerli_mi(url, referer=None):
+    headers = dict(HEADERS_BASE)
+    if referer:
+        headers["Referer"] = referer
+    try:
+        r = requests.get(url, headers=headers, verify=False, timeout=6)
+        if r.status_code == 200 and ("#EXTM3U" in r.text or "#EXTINF" in r.text):
+            return True
+    except Exception:
+        pass
+    return False
 
 
 def build_direct(cfg):
-    sonuclar = []
+    items = []
     for ch in cfg.get("direct_m3u8_channels", []):
-        if not ch.get("enabled", True):
-            continue
-        name = ch.get("name", "Bilinmeyen")
-        url = ch.get("url")
-        referer = ch.get("referer", "")
-        if url and is_valid_m3u8(url, referer):
-            print(f"[DIRECT CALISIYOR] {name}")
-            sonuclar.append((name, url))
-        else:
-            print(f"[DIRECT HATA] {name}")
-
-    if sonuclar:
-        write_m3u("direct-panel.m3u", "Ozel-Panel", sonuclar, "")
+        name = ch.get("name", "Kanal")
+        url = normalize_url(ch.get("url", ""))
+        referer = normalize_url(ch.get("referer", ""))
+        if url and m3u8_gecerli_mi(url, referer):
+            items.append((name, url))
+            print(f"[DIRECT] {name}")
+    if items:
+        write_m3u("direct-panel.m3u", "Ozel-Panel", items, "")
 
 
+# ---------- SCAN SITES ----------
 def build_scan_sites(cfg):
     for site in cfg.get("scan_sites", []):
-        site_url = site.get("site_url")
-        referer = site.get("referer", site_url)
+        site_url = normalize_url(site.get("site_url", ""))
+        referer = normalize_url(site.get("referer", site_url))
         group = site.get("group", "Scan-Panel")
         out = site.get("output_file", "scan-panel.m3u")
-        sonuclar = []
-
+        items = []
         try:
             headers = dict(HEADERS_BASE)
             headers["Referer"] = referer
             r = requests.get(site_url, headers=headers, verify=False, timeout=10)
-            if r.status_code == 200:
-                html = r.text
-                # Doğrudan m3u8
-                for u in set(re.findall(r'https?://[^\s"\'<>]+?\.m3u8[^\s"\'<>]*', html)):
-                    if is_valid_m3u8(u, referer):
-                        sonuclar.append((f"{group} Kanal {len(sonuclar)+1}", u))
-                # jsistem hostları
-                for m in set(re.findall(r'https?://jsistem[^\s"\'<>/]+', html)):
-                    js_host = m.rstrip("/")
-                    # config'deki jsistem kanallarını bu hostta dene
-                    js_ch = cfg.get("jsistem", {}).get("channels", [])
-                    for cid, cname in js_ch:
-                        for yap in ("/{cid}/main.m3u8", "/{cid}/index.m3u8"):
-                            u = js_host + yap.format(cid=cid)
-                            if is_valid_m3u8(u, referer):
-                                sonuclar.append((cname, u))
+            if r.status_code != 200:
+                print(f"[SCAN] {site_url} kod {r.status_code}")
+                continue
+            html = r.text
+            m3u8ler = set(re.findall(r'https?://[^\s"\'<>]+?\.m3u8[^\s"\'<>]*', html))
+            for u in m3u8ler:
+                if m3u8_gecerli_mi(u, referer):
+                    items.append((f"{group} Kanal {len(items)+1}", u))
+            if not items:
+                print(f"[SCAN] {site_url} dogrudan m3u8 yok (JS/iframe olabilir)")
         except Exception as e:
             print(f"[SCAN HATA] {site_url}: {e}")
+        if items:
+            write_m3u(out, group, items, referer)
 
-        if sonuclar:
-            write_m3u(out, group, sonuclar, referer)
+
+# ---------- MERGE ALL (TEK M3U, BOLUMLU) ----------
+def parse_m3u_blocks(path):
+    blocks = []
+    current = []
+    with open(path, "r", encoding="utf-8", errors="ignore") as f:
+        for line in f:
+            s = line.rstrip("\n")
+            if s.strip() == "#EXTM3U" or s.strip() == "":
+                continue
+            current.append(s)
+            if s.startswith("http"):
+                blocks.append((s.strip(), current))
+                current = []
+    return blocks
 
 
-def write_m3u(filename, group, items, referer):
-    if not items:
+def merge_all_m3u(output="tum-kanallar.m3u"):
+    candidates = sorted(
+        f for f in os.listdir(".")
+        if f.endswith(".m3u") and f != output and f not in OLD_BACKUPS
+    )
+    seen = set()
+    blocks_to_write = []
+    for fn in candidates:
+        for url, block in parse_m3u_blocks(fn):
+            if url in seen:
+                continue
+            seen.add(url)
+            blocks_to_write.append(block)
+
+    if not blocks_to_write:
+        print("[MERGE] kanal yok")
         return
-    with open(filename, "w", encoding="utf-8") as f:
-        f.write("#EXTM3U\n")
-        for name, url in items:
-            f.write(f'#EXTINF:-1 tvg-logo="https://i.hizliresim.com/8xzjgqv.jpg" group-title="{group}", {name}\n')
-            if referer:
-                f.write(f"#EXTVLCOPT:http-referrer={referer}\n")
-            f.write(f"#EXTVLCOPT:http-user-agent={HEADERS_BASE['User-Agent']}\n")
-            f.write(f"{url}\n\n")
-    print(f"[YAZILDI] {filename} ({len(items)} kanal)")
+
+    with open(output, "w", encoding="utf-8") as out:
+        out.write("#EXTM3U\n")
+        for block in blocks_to_write:
+            for line in block:
+                out.write(line + "\n")
+            out.write("\n")
+    print(f"[MERGE] {output} ({len(blocks_to_write)} benzersiz kanal)")
 
 
 def main():
@@ -269,6 +321,7 @@ def main():
     build_jsistem(cfg)
     build_direct(cfg)
     build_scan_sites(cfg)
+    merge_all_m3u("tum-kanallar.m3u")
 
 
 if __name__ == "__main__":
